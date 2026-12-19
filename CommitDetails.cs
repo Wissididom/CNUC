@@ -14,7 +14,7 @@ public class CommitDetails
     public string? Message { get; set; }
     [JsonPropertyName("tree")]
     public CommitTree? Tree { get; set; }
-    [JsonPropertyName("commit")]
+    [JsonPropertyName("comment_count")]
     public int CommentCount { get; set; }
     [JsonPropertyName("verification")]
     public CommitVerification? Verification { get; set; }
