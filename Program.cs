@@ -136,7 +136,8 @@ namespace ChatterinoNightlyUpdateChecker
         private static async Task<HttpResponseMessage> PostDiscordMessage(HttpClient client, string timestamp,
             string commit, string author, string description)
         {
-            var url = $"{Environment.GetEnvironmentVariable("DISCORD_WEBHOOK_URL")}?wait=true";
+            var webhookUrl = Environment.GetEnvironmentVariable("DISCORD_WEBHOOK_URL") ?? string.Empty;
+            var url = $"{webhookUrl}{(webhookUrl.Contains('?') ? '&' : '?')}wait=true";
             var pr = "`N/A`";
             var pattern = PrNumberRegex();
             var match = pattern.Match(commit);

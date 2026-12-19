@@ -12,11 +12,10 @@ namespace ChatterinoNightlyUpdateChecker
 
             foreach (var line in File.ReadAllLines(filePath))
             {
-                var parts = line.Split(
-                    '=',
-                    StringSplitOptions.RemoveEmptyEntries);
+                // Only split on the first '=' because values may contain it as well (e.g. URL query strings)
+                var parts = line.Split('=', 2);
 
-                if (parts.Length != 2)
+                if (parts.Length != 2 || parts[0].Length == 0 || parts[1].Length == 0)
                     continue;
 
                 Environment.SetEnvironmentVariable(parts[0], parts[1]);
