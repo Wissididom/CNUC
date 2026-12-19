@@ -1,4 +1,4 @@
-namespace ChatterinoNightlyUpdateChecker.Tests;
+namespace CNUC.Tests;
 
 public class DotEnvTests
 {

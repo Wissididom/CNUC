@@ -1,4 +1,4 @@
-namespace ChatterinoNightlyUpdateChecker
+namespace CNUC
 {
     using System;
     using System.IO;
