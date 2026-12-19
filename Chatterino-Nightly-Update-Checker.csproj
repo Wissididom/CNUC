@@ -8,6 +8,11 @@
     <RootNamespace>ChatterinoNightlyUpdateChecker</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);tests/**</DefaultItemExcludes>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Chatterino-Nightly-Update-Checker.Tests" />
+  </ItemGroup>
 
 </Project>

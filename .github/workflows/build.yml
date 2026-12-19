@@ -30,7 +30,7 @@ jobs:
       - name: Build
         run: dotnet build --configuration Release --no-restore
       - name: Test
-        run: dotnet test --no-restore --verbosity normal
+        run: dotnet test tests/Chatterino-Nightly-Update-Checker.Tests.csproj --configuration Release --verbosity normal
       - name: Publish
         run: |
           ./build-linux.sh
