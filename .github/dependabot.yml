@@ -7,8 +7,8 @@ version: 2
 updates:
   - package-ecosystem: "nuget" # See documentation for possible values
     directories: # Location of package manifests
-      - "/"
-      - "/tests"
+      - "/src/CNUC"
+      - "/tests/CNUC.Tests"
     schedule:
       interval: "daily"
     cooldown:
