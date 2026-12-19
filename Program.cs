@@ -16,9 +16,15 @@ namespace ChatterinoNightlyUpdateChecker
         private const string ContentFormatString =
             "New Nightly Version (Updated: <t:{0}:F>):\nLatest Commit: {1} by {2}\nLink: <{3}>\nPull Request: {4}";
 
-        public static async Task Main(string[] args)
+        public static async Task<int> Main(string[] args)
         {
             DotEnv.Load(Path.Combine(Directory.GetCurrentDirectory(), ".env"));
+            if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("DISCORD_WEBHOOK_URL")))
+            {
+                Console.Error.WriteLine("DISCORD_WEBHOOK_URL is not set!");
+                return 1;
+            }
+
             using var client = new HttpClient();
             client.DefaultRequestHeaders.Accept.Add(new("application/vnd.github+json"));
             client.DefaultRequestHeaders.Add("User-Agent", "Wissididom/Chatterino-Nightly-Update-Checker");
@@ -28,16 +34,22 @@ namespace ChatterinoNightlyUpdateChecker
                 .ConfigureAwait(false));
             if (commits is null)
             {
-                Console.WriteLine("Failed to parse json!");
-                return;
+                Console.Error.WriteLine("Failed to parse json!");
+                return 1;
+            }
+
+            if (commits.Count == 0)
+            {
+                Console.Error.WriteLine("GitHub returned no commits!");
+                return 1;
             }
 
             var commit = commits[0];
             var updated = commit.Commit?.Committer?.Date;
             if (updated is null)
             {
-                Console.WriteLine("Failed to get latest commit date!");
-                return;
+                Console.Error.WriteLine("Failed to get latest commit date!");
+                return 1;
             }
 
             var timestamp = ((DateTimeOffset)updated).ToUnixTimeSeconds().ToString();
@@ -118,9 +130,9 @@ namespace ChatterinoNightlyUpdateChecker
                         Console.WriteLine(discordResponse.StatusCode);
                         if (!discordResponse.IsSuccessStatusCode)
                         {
-                            Console.WriteLine(await discordResponse.Content.ReadAsStringAsync());
+                            Console.Error.WriteLine(await discordResponse.Content.ReadAsStringAsync());
                             // Keep the old value so that the next run tries again
-                            fileNeedsUpdate = false;
+                            return 1;
                         }
                     }
                 }
@@ -131,6 +143,7 @@ namespace ChatterinoNightlyUpdateChecker
             }
 
             if (fileNeedsUpdate) await File.WriteAllTextAsync("lastUpdatedValue", timestamp);
+            return 0;
         }
 
         private static async Task<HttpResponseMessage> PostDiscordMessage(HttpClient client, string timestamp,
