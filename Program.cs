@@ -184,7 +184,9 @@ namespace ChatterinoNightlyUpdateChecker
             var dcContent = string.Format(ContentFormatString, timestamp, commit, author, NightlyLink, pr);
             if (!string.IsNullOrEmpty(description))
             {
-                dcContent += $"\nDescription:\n```\n{description}\n```";
+                // Zero-width spaces keep code blocks in the commit message from closing ours
+                var escapedDescription = description.Replace("```", "`\u200b`\u200b`\u200b");
+                dcContent += $"\nDescription:\n```\n{escapedDescription}\n```";
             }
             if (dcContent.Length >= 2000)
             {
