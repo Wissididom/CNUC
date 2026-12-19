@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/CNUC/CNUC.csproj" />
+  <Project Path="tests/CNUC.Tests/CNUC.Tests.csproj" />
+</Solution>
