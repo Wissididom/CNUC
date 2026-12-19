@@ -54,10 +54,8 @@ namespace ChatterinoNightlyUpdateChecker
             }
 
             var lastValue = (await File.ReadAllTextAsync(StateFile).ConfigureAwait(false)).Trim();
-            // Commits are sorted from newest to oldest, so everything before this index is new.
-            // Older versions stored the commit timestamp instead of the SHA.
-            var lastIndex = commits.FindIndex(c => c.Sha == lastValue || GetTimestamp(c) == lastValue);
-            if (lastIndex == 0)
+            var newCommits = GetNewCommits(commits, lastValue);
+            if (newCommits.Count == 0)
             {
                 Console.WriteLine("Already latest version");
                 await File.WriteAllTextAsync(StateFile, commits[0].Sha);
@@ -65,20 +63,31 @@ namespace ChatterinoNightlyUpdateChecker
             }
 
             Console.WriteLine("Needs update");
+            foreach (var commit in newCommits)
+            {
+                if (!await AnnounceCommit(client, commit)) return 1;
+                // Save after every commit so that a later failure doesn't announce this one again
+                await File.WriteAllTextAsync(StateFile, commit.Sha);
+            }
+
+            return 0;
+        }
+
+        /// <summary>Returns the commits that weren't announced yet, from oldest to newest.</summary>
+        internal static List<CommitOverview> GetNewCommits(List<CommitOverview> commits, string lastValue)
+        {
+            // Commits are sorted from newest to oldest, so everything before this index is new.
+            // Older versions stored the commit timestamp instead of the SHA.
+            var lastIndex = commits.FindIndex(c => c.Sha == lastValue || GetTimestamp(c) == lastValue);
             if (lastIndex < 0)
             {
                 Console.WriteLine("Last announced commit not found, only announcing the latest one");
                 lastIndex = 1;
             }
 
-            for (var i = lastIndex - 1; i >= 0; i--)
-            {
-                if (!await AnnounceCommit(client, commits[i])) return 1;
-                // Save after every commit so that a later failure doesn't announce this one again
-                await File.WriteAllTextAsync(StateFile, commits[i].Sha);
-            }
-
-            return 0;
+            var newCommits = commits.GetRange(0, lastIndex);
+            newCommits.Reverse();
+            return newCommits;
         }
 
         private static string? GetTimestamp(CommitOverview commit)
@@ -169,8 +178,31 @@ namespace ChatterinoNightlyUpdateChecker
         private static async Task<HttpResponseMessage> PostDiscordMessage(HttpClient client, string timestamp,
             string commit, string author, string description)
         {
-            var webhookUrl = Environment.GetEnvironmentVariable("DISCORD_WEBHOOK_URL") ?? string.Empty;
-            var url = $"{webhookUrl}{(webhookUrl.Contains('?') ? '&' : '?')}wait=true";
+            var url = BuildWebhookUrl(Environment.GetEnvironmentVariable("DISCORD_WEBHOOK_URL") ?? string.Empty);
+            var dcContent = BuildContent(timestamp, commit, author, description);
+
+            var webhookData = new WebhookData
+            {
+                Username = WebhookUsername,
+                AvatarUrl = WebhookAvatarUrl,
+                AllowedMentions = new Dictionary<string, string[]>
+                {
+                    { "parse", [] }
+                },
+                Content = dcContent
+            };
+            var webhookJson = JsonSerializer.Serialize(webhookData);
+            var content = new StringContent(webhookJson, Encoding.UTF8, "application/json");
+            return await client.PostAsync(url, content);
+        }
+
+        internal static string BuildWebhookUrl(string webhookUrl)
+        {
+            return $"{webhookUrl}{(webhookUrl.Contains('?') ? '&' : '?')}wait=true";
+        }
+
+        internal static string BuildContent(string timestamp, string commit, string author, string description)
+        {
             var pr = "`N/A`";
             var pattern = PrNumberRegex();
             var match = pattern.Match(commit);
@@ -193,19 +225,7 @@ namespace ChatterinoNightlyUpdateChecker
                 dcContent = dcContent.Substring(0, 1990) + "\n[...]\n```";
             }
 
-            var webhookData = new WebhookData
-            {
-                Username = WebhookUsername,
-                AvatarUrl = WebhookAvatarUrl,
-                AllowedMentions = new Dictionary<string, string[]>
-                {
-                    { "parse", [] }
-                },
-                Content = dcContent
-            };
-            var webhookJson = JsonSerializer.Serialize(webhookData);
-            var content = new StringContent(webhookJson, Encoding.UTF8, "application/json");
-            return await client.PostAsync(url, content);
+            return dcContent;
         }
 
         [GeneratedRegex(@"``.+\(#(\d+)\)``")]
