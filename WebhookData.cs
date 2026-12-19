@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace ChatterinoNightlyUpdateChecker
+namespace CNUC
 {
     public class WebhookData
     {

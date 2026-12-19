@@ -2,7 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
-namespace ChatterinoNightlyUpdateChecker
+namespace CNUC
 {
     public static partial class Program
     {
@@ -29,7 +29,7 @@ namespace ChatterinoNightlyUpdateChecker
 
             using var client = new HttpClient();
             client.DefaultRequestHeaders.Accept.Add(new("application/vnd.github+json"));
-            client.DefaultRequestHeaders.Add("User-Agent", "Wissididom/Chatterino-Nightly-Update-Checker");
+            client.DefaultRequestHeaders.Add("User-Agent", "Wissididom/CNUC");
             client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2026-03-10");
             var commits = JsonSerializer.Deserialize<ListCommitsResponse>(await client
                 .GetStringAsync("https://api.github.com/repos/Chatterino/chatterino2/commits?sha=nightly-build&per_page=100")

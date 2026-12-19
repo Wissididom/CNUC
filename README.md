@@ -25,7 +25,7 @@ The program checks once and exits, so it needs to be run regularly, for example 
 scheduling it. Example crontab entry that checks every 15 minutes:
 
 ```
-*/15 * * * * cd /path/to/folder && ./Chatterino-Nightly-Update-Checker
+*/15 * * * * cd /path/to/folder && ./CNUC
 ```
 
 ## Behavior
