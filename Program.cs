@@ -119,11 +119,11 @@ namespace ChatterinoNightlyUpdateChecker
                         if (!discordResponse.IsSuccessStatusCode)
                         {
                             Console.WriteLine(await discordResponse.Content.ReadAsStringAsync());
+                            // Keep the old value so that the next run tries again
+                            fileNeedsUpdate = false;
                         }
                     }
                 }
-
-                if (fileNeedsUpdate) await File.WriteAllTextAsync("lastUpdatedValue", timestamp);
             }
             else
             {
